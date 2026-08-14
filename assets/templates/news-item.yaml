@@ -1,0 +1,24 @@
+# 单条信号标准结构（news-radar 输出契约）
+#
+# 这是 news-radar 输出的最小单元。上层 skill（desk-ops / deal-sourcing /
+# portfolio-watch）按此结构消费。
+# 写入 deal.yaml 的 news_log 时只保留标注「入档」的字段。
+
+- date: 2026-08-13              # 入档。事件日期，非检索日期。抓不到写 ~，不许用今天填充
+  title: 完成 B 轮融资，投资方为某某资本   # 入档。保留媒体原文标题主干，负面不软化
+  url: https://example.com/xxx  # 入档。去掉 query 参数后的规范化链接
+  signal_class: equity          # 入档。judicial/equity/personnel/business/financial/sentiment/policy/other
+  sentiment: positive           # 入档。positive / neutral / negative，只三档不给分值
+  confidence: high              # 入档。high / mid / low，见 references/02-retrieval.md
+
+  source: 36氪                   # 不入档。媒体名，报告里保留
+  target: 深圳爱莫科技            # 不入档。命中的关注对象
+  target_type: company          # 不入档。company / sector / institution
+  note: 媒体口径，未经核实         # 不入档。限定语，报告里必须呈现
+
+# 常见 note 取值（按需组合，用「；」分隔）
+# - 媒体口径，未经核实            金额/估值类必带
+# - 含传闻性表述，已降置信度       标题出现「据悉」「或将」等
+# - 多家媒体转载（另有 N 条）      去重后 N≥4 时标注，本身是热度信号
+# - 与另一来源报道金额不一致       矛盾报道，两条都留
+# - 事件日期未明                  date 为 ~ 时必带
